@@ -22,3 +22,12 @@ c est pour faiciliter la cuisine interne de axon
 DOMAIN_EVENT_ENTRY : la table qui represente l'event store
 
 ![img_5.png](img_5.png)
+
+le PAYLOAD : les informations sur les evenements
+
+![img_6.png](img_6.png)
+
+Serialisation format json : 
+
+![img_7.png](img_7.png) 
+
