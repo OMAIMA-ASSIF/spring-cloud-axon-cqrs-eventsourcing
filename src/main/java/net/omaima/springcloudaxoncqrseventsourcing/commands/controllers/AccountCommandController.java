@@ -3,10 +3,7 @@ package net.omaima.springcloudaxoncqrseventsourcing.commands.controllers;
 import net.omaima.springcloudaxoncqrseventsourcing.commands.commands.AddAccountCommand;
 import net.omaima.springcloudaxoncqrseventsourcing.commands.dtos.AddNewAccountRequestDTO;
 import org.axonframework.commandhandling.gateway.CommandGateway;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -20,6 +17,7 @@ public class AccountCommandController {
         this.commandGateway = commandGateway;
     }
 
+    //se fait de maniere asynchrone
     @PostMapping("/add")
     public CompletableFuture<String> addNewAccount(@RequestBody AddNewAccountRequestDTO request) {
         CompletableFuture<String> response= commandGateway.send(new AddAccountCommand(
@@ -29,4 +27,10 @@ public class AccountCommandController {
         ));
         return response;
     }
+
+    @ExceptionHandler(Exception.class)
+    public String exceptionHandler(Exception e){
+        return e.getMessage();
+    }
+
 }
