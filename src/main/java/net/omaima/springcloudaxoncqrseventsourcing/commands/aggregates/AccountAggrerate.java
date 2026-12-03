@@ -2,8 +2,11 @@ package net.omaima.springcloudaxoncqrseventsourcing.commands.aggregates;
 
 import lombok.extern.slf4j.Slf4j;
 import net.omaima.springcloudaxoncqrseventsourcing.commands.commands.AddAccountCommand;
+import net.omaima.springcloudaxoncqrseventsourcing.commands.commands.CreditAccountCommand;
 import net.omaima.springcloudaxoncqrseventsourcing.commands.enums.AccountStatus;
+import net.omaima.springcloudaxoncqrseventsourcing.events.AccountActivatedEvent;
 import net.omaima.springcloudaxoncqrseventsourcing.events.AccountCreatedEvent;
+import net.omaima.springcloudaxoncqrseventsourcing.events.AccountCreditedEvent;
 import org.axonframework.commandhandling.CommandHandler;
 import org.axonframework.eventsourcing.EventSourcingHandler;
 import org.axonframework.modelling.command.AggregateIdentifier;
@@ -14,7 +17,7 @@ import org.axonframework.spring.stereotype.Aggregate;
 @Aggregate
 @Slf4j
 public class AccountAggrerate {
-    @AggregateIdentifier //pour n etre pas null
+    @AggregateIdentifier //pour n'etre pas null
     private String accountId;
     private double balance;
     private AccountStatus status;
@@ -34,15 +37,48 @@ public class AccountAggrerate {
                 AccountStatus.CREATED,
                 command.getCurrency()
         ));
+        AggregateLifecycle.apply(new AccountActivatedEvent(
+                command.getId(),
+                AccountStatus.ACTIVATED
+        ));
     }
+
+
 
     //apres que l evenement est genere on doit modifier l etat de l application
     @EventSourcingHandler
     public void on(AccountCreatedEvent event){
         log.info("################### AccountCreatedEvent occured ###################");
-        //recupere l etat de l aggregat
         this.accountId = event.getAccountId();
         this.balance = event.getInitialBalance();
         this.status = event.getStatus();
+    }
+
+    @EventSourcingHandler
+    public void on(AccountActivatedEvent event){
+        log.info("################### AccountActivatedEvent occured ###################");
+        this.accountId = event.getAccountId();
+        this.status = event.getStatus();
+    }
+
+    //credit account :
+    @CommandHandler
+    public void handle(CreditAccountCommand command){
+        log.info("################### CreditCommand recieved ###################");
+        //fonction de decision
+        if(!status.equals(AccountStatus.ACTIVATED)) throw new RuntimeException("The account "+command.getId()+ "is not activated");
+        if(command.getAmount()<=0) throw new IllegalArgumentException("Amount must be positive");
+        AggregateLifecycle.apply(new AccountCreditedEvent(
+                command.getId(),
+                command.getAmount(),
+                command.getCurrency()
+        ));
+    }
+
+    @EventSourcingHandler
+    public void on(AccountCreditedEvent event){
+        log.info("############## AccountCreditedEvent occured ##############");
+        this.accountId = event.getAccountId();
+        this.balance= this.balance + event.getAmount();
     }
 }

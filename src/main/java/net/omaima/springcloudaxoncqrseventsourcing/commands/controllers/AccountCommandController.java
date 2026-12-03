@@ -1,7 +1,9 @@
 package net.omaima.springcloudaxoncqrseventsourcing.commands.controllers;
 
 import net.omaima.springcloudaxoncqrseventsourcing.commands.commands.AddAccountCommand;
+import net.omaima.springcloudaxoncqrseventsourcing.commands.commands.CreditAccountCommand;
 import net.omaima.springcloudaxoncqrseventsourcing.commands.dtos.AddNewAccountRequestDTO;
+import net.omaima.springcloudaxoncqrseventsourcing.commands.dtos.CreditAccountRequestDTO;
 import org.axonframework.commandhandling.gateway.CommandGateway;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,9 +30,22 @@ public class AccountCommandController {
         return response;
     }
 
+    @PostMapping("/credit")
+    public CompletableFuture<String> creditAccount(@RequestBody CreditAccountRequestDTO request){
+        CompletableFuture<String> response = commandGateway.send(new CreditAccountCommand(
+                request.accountId(),
+                request.amount(),
+                request.currency()
+        ));
+        return response;
+    }
+
+
+
     @ExceptionHandler(Exception.class)
     public String exceptionHandler(Exception e){
         return e.getMessage();
     }
+
 
 }

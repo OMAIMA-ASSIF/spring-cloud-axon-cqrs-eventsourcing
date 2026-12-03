@@ -12,6 +12,4 @@ public class AccountCreatedEvent {
     private double initialBalance;
     private AccountStatus status;
     private String currency;
-
-
 }
