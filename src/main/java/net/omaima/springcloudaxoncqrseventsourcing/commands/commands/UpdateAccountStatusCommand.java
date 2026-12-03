@@ -2,7 +2,7 @@ package net.omaima.springcloudaxoncqrseventsourcing.commands.commands;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import net.omaima.springcloudaxoncqrseventsourcing.commands.enums.AccountStatus;
+import net.omaima.springcloudaxoncqrseventsourcing.enums.AccountStatus;
 import org.axonframework.modelling.command.TargetAggregateIdentifier;
 
 @Getter

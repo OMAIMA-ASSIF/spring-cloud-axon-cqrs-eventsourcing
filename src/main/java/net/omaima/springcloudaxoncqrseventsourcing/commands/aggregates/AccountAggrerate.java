@@ -5,13 +5,12 @@ import net.omaima.springcloudaxoncqrseventsourcing.commands.commands.AddAccountC
 import net.omaima.springcloudaxoncqrseventsourcing.commands.commands.CreditAccountCommand;
 import net.omaima.springcloudaxoncqrseventsourcing.commands.commands.DebitAccountCommand;
 import net.omaima.springcloudaxoncqrseventsourcing.commands.commands.UpdateAccountStatusCommand;
-import net.omaima.springcloudaxoncqrseventsourcing.commands.enums.AccountStatus;
+import net.omaima.springcloudaxoncqrseventsourcing.enums.AccountStatus;
 import net.omaima.springcloudaxoncqrseventsourcing.events.*;
 import org.axonframework.commandhandling.CommandHandler;
 import org.axonframework.eventsourcing.EventSourcingHandler;
 import org.axonframework.modelling.command.AggregateIdentifier;
 import org.axonframework.modelling.command.AggregateLifecycle;
-import org.axonframework.modelling.command.TargetAggregateIdentifier;
 import org.axonframework.spring.stereotype.Aggregate;
 
 @Aggregate

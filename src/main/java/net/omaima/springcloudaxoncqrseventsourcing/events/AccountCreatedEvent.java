@@ -2,8 +2,7 @@ package net.omaima.springcloudaxoncqrseventsourcing.events;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
-import net.omaima.springcloudaxoncqrseventsourcing.commands.enums.AccountStatus;
+import net.omaima.springcloudaxoncqrseventsourcing.enums.AccountStatus;
 //<=> record d ou pas besoin de @Getter et @NoArgsConstructor car record est immutable
 
 @Getter @AllArgsConstructor

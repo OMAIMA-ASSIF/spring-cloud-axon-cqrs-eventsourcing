@@ -1,4 +1,4 @@
-package net.omaima.springcloudaxoncqrseventsourcing.commands.enums;
+package net.omaima.springcloudaxoncqrseventsourcing.enums;
 
 public enum AccountStatus {
     CREATED, SUSPENDED, ACTIVATED, BLOCKED
