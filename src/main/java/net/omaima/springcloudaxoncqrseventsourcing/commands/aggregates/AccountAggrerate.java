@@ -3,10 +3,12 @@ package net.omaima.springcloudaxoncqrseventsourcing.commands.aggregates;
 import lombok.extern.slf4j.Slf4j;
 import net.omaima.springcloudaxoncqrseventsourcing.commands.commands.AddAccountCommand;
 import net.omaima.springcloudaxoncqrseventsourcing.commands.commands.CreditAccountCommand;
+import net.omaima.springcloudaxoncqrseventsourcing.commands.commands.DebitAccountCommand;
 import net.omaima.springcloudaxoncqrseventsourcing.commands.enums.AccountStatus;
 import net.omaima.springcloudaxoncqrseventsourcing.events.AccountActivatedEvent;
 import net.omaima.springcloudaxoncqrseventsourcing.events.AccountCreatedEvent;
 import net.omaima.springcloudaxoncqrseventsourcing.events.AccountCreditedEvent;
+import net.omaima.springcloudaxoncqrseventsourcing.events.AccountDebitedEvent;
 import org.axonframework.commandhandling.CommandHandler;
 import org.axonframework.eventsourcing.EventSourcingHandler;
 import org.axonframework.modelling.command.AggregateIdentifier;
@@ -81,4 +83,25 @@ public class AccountAggrerate {
         this.accountId = event.getAccountId();
         this.balance= this.balance + event.getAmount();
     }
+
+    @CommandHandler
+    public void handle(DebitAccountCommand command){
+        log.info("################### CreditCommand recieved ###################");
+        //fonction de decision
+        if(!status.equals(AccountStatus.ACTIVATED)) throw new RuntimeException("The account "+command.getId()+ "is not activated");
+        if(command.getAmount()>balance) throw new IllegalArgumentException("Balance not suffisant");
+        AggregateLifecycle.apply(new AccountCreditedEvent(
+                command.getId(),
+                command.getAmount(),
+                command.getCurrency()
+        ));
+    }
+
+    @EventSourcingHandler
+    public void on(AccountDebitedEvent event){
+        log.info("############## AccountDebitedEvent occured ##############");
+        this.accountId = event.getAccountId();
+        this.balance= this.balance - event.getAmount();
+    }
+
 }
