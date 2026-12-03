@@ -3,9 +3,11 @@ package net.omaima.springcloudaxoncqrseventsourcing.commands.controllers;
 import net.omaima.springcloudaxoncqrseventsourcing.commands.commands.AddAccountCommand;
 import net.omaima.springcloudaxoncqrseventsourcing.commands.commands.CreditAccountCommand;
 import net.omaima.springcloudaxoncqrseventsourcing.commands.commands.DebitAccountCommand;
+import net.omaima.springcloudaxoncqrseventsourcing.commands.commands.UpdateAccountStatusCommand;
 import net.omaima.springcloudaxoncqrseventsourcing.commands.dtos.AddNewAccountRequestDTO;
 import net.omaima.springcloudaxoncqrseventsourcing.commands.dtos.CreditAccountRequestDTO;
 import net.omaima.springcloudaxoncqrseventsourcing.commands.dtos.DebitAccountRequestDTO;
+import net.omaima.springcloudaxoncqrseventsourcing.commands.dtos.UpdateAccountRequestDTO;
 import org.axonframework.commandhandling.gateway.CommandGateway;
 import org.springframework.web.bind.annotation.*;
 
@@ -48,6 +50,15 @@ public class AccountCommandController {
                 request.accountId(),
                 request.amount(),
                 request.currency()
+        ));
+        return response;
+    }
+
+    @PutMapping("/updateStatus")
+    public CompletableFuture<String> updateStatus(@RequestBody UpdateAccountRequestDTO request){
+        CompletableFuture<String> response = commandGateway.send(new UpdateAccountStatusCommand(
+                request.accountId(),
+                request.status()
         ));
         return response;
     }

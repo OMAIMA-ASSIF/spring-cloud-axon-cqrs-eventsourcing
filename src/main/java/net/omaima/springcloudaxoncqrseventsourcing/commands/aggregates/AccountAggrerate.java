@@ -4,11 +4,9 @@ import lombok.extern.slf4j.Slf4j;
 import net.omaima.springcloudaxoncqrseventsourcing.commands.commands.AddAccountCommand;
 import net.omaima.springcloudaxoncqrseventsourcing.commands.commands.CreditAccountCommand;
 import net.omaima.springcloudaxoncqrseventsourcing.commands.commands.DebitAccountCommand;
+import net.omaima.springcloudaxoncqrseventsourcing.commands.commands.UpdateAccountStatusCommand;
 import net.omaima.springcloudaxoncqrseventsourcing.commands.enums.AccountStatus;
-import net.omaima.springcloudaxoncqrseventsourcing.events.AccountActivatedEvent;
-import net.omaima.springcloudaxoncqrseventsourcing.events.AccountCreatedEvent;
-import net.omaima.springcloudaxoncqrseventsourcing.events.AccountCreditedEvent;
-import net.omaima.springcloudaxoncqrseventsourcing.events.AccountDebitedEvent;
+import net.omaima.springcloudaxoncqrseventsourcing.events.*;
 import org.axonframework.commandhandling.CommandHandler;
 import org.axonframework.eventsourcing.EventSourcingHandler;
 import org.axonframework.modelling.command.AggregateIdentifier;
@@ -102,6 +100,24 @@ public class AccountAggrerate {
         log.info("############## AccountDebitedEvent occured ##############");
         this.accountId = event.getAccountId();
         this.balance= this.balance - event.getAmount();
+    }
+
+    @CommandHandler
+    public void handle(UpdateAccountStatusCommand command){
+        log.info("################### UpdateAccountStatusCommand recieved ###################");
+        //fonction de decision
+        if(command.getStatus()==status) throw new RuntimeException("This account "+command.getId()+ "is already " + command.getStatus());
+        AggregateLifecycle.apply(new AccountStatusUpdatedEvent(
+                command.getId(),
+                command.getStatus()
+        ));
+    }
+
+    @EventSourcingHandler
+    public void on(AccountStatusUpdatedEvent event){
+        log.info("############## AccountStatusUpdatedEvent occured ##############");
+        this.accountId = event.getAccountId();
+        this.status = event.getStatus();
     }
 
 }
