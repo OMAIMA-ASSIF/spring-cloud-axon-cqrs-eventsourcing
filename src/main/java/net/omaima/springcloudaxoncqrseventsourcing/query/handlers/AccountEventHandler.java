@@ -9,6 +9,7 @@ import net.omaima.springcloudaxoncqrseventsourcing.query.repository.AccountOpera
 import net.omaima.springcloudaxoncqrseventsourcing.query.repository.AccountRepository;
 import org.axonframework.eventhandling.EventHandler;
 import org.axonframework.eventhandling.EventMessage;
+import org.axonframework.queryhandling.QueryUpdateEmitter;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -16,10 +17,13 @@ import org.springframework.stereotype.Component;
 public class AccountEventHandler {
     private AccountRepository accountRepository;
     private AccountOperationRepository operationRepository;
+    private QueryUpdateEmitter queryUpdateEmiter;
 
-    public AccountEventHandler(AccountRepository accountRepository, AccountOperationRepository operationRepository) {
+
+    public AccountEventHandler(AccountRepository accountRepository, AccountOperationRepository operationRepository, QueryUpdateEmitter queryUpdateEmiter) {
         this.accountRepository = accountRepository;
         this.operationRepository = operationRepository;
+        this.queryUpdateEmiter = queryUpdateEmiter;
     }
 
     @EventHandler
@@ -67,6 +71,7 @@ public class AccountEventHandler {
         operationRepository.save(accountOperation);
         account.setBalance(account.getBalance()-accountOperation.getAmount());
         accountRepository.save(account);
+        queryUpdateEmiter.emit(e->true, accountOperation);
     }
 
 
@@ -85,5 +90,6 @@ public class AccountEventHandler {
         operationRepository.save(accountOperation);
         account.setBalance(account.getBalance()+accountOperation.getAmount());
         accountRepository.save(account);
+        queryUpdateEmiter.emit(e->true, accountOperation);
     }
 }
